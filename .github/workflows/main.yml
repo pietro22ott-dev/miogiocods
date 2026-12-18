@@ -8,10 +8,14 @@ jobs:
     container: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compila il gioco
-        run: make
+      - name: Compila e crea NDS
+        run: |
+          mkdir -p build
+          /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc -g -Wall -O2 -std=gnu11 -march=armv5te -mtune=arm946e-s -fomit-frame-pointer -ffast-math -mthumb -mthumb-interwork -DARM9 -I/opt/devkitpro/libnds/include -c source/main.c -o build/main.o
+          /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc -specs=ds_arm9.specs -g -mthumb -mthumb-interwork build/main.o -L/opt/devkitpro/libnds/lib -lnds9 -lm -o build/terra_e_cielo.elf
+          /opt/devkitpro/tools/bin/ndstool -c terra_e_cielo.nds -9 build/terra_e_cielo.elf
       - name: Salva il file NDS
         uses: actions/upload-artifact@v4
         with:
           name: gioco-nintendo-ds
-          path: "*.nds"
+          path: terra_e_cielo.nds
